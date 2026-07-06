@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Voice Chat</title>
+    <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.18.0.js"></script>
+    <style>
+        body { background: #2c3e50; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif; }
+        button { padding: 20px 40px; font-size: 24px; cursor: pointer; border-radius: 50px; border: none; background: #7289da; color: white; }
+    </style>
+</head>
+<body>
+
+<button id="join-btn">Войти в голосовой канал</button>
+
+<script>
+    // 1. Твои данные из Agora (нужно зарегистрироваться на agora.io)
+    const APP_ID = "ТВОЙ_APP_ID_ИЗ_AGORA"; 
+    const CHANNEL = "my-voice-channel";
+    const TOKEN = null; // Для тестов можно оставить null
+
+    const client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+
+    document.getElementById("join-btn").onclick = async () => {
+        await client.join(APP_ID, CHANNEL, TOKEN, null);
+        
+        // Включаем микрофон
+        const localTrack = await AgoraRTC.createMicrophoneAudioTrack();
+        await client.publish([localTrack]);
+        
+        document.getElementById("join-btn").innerText = "Ты в эфире!";
+        
+        // Слушаем других
+        client.on("user-published", async (user, mediaType) => {
+            await client.subscribe(user, mediaType);
+            if (mediaType === "audio") user.audioTrack.play();
+        });
+    };
+</script>
+</body>
+</html>
